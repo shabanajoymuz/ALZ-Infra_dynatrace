@@ -1,0 +1,112 @@
+# Non-Production Environment Configuration for Dynatrace Synthetic Agent
+# This file contains sample values for development/testing environments
+
+inputs = {
+  # Foundation layer references (these should match outputs from foundation layer)
+  foundation = {
+    virtual_network = {
+      name                = "vnet-dynatrace-nonprod-eas-01"
+      resource_group_name = "rg-dynatrace-nonprod-eus-01"
+    }
+    synthetic_subnet = {
+      name = "snet-dynatrace-synthetic-nonprod-eas-01"
+    }
+    management_services = {
+      log_analytics = {
+        workspace_id       = "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-mgmt-nonprod-eus-01/providers/Microsoft.OperationalInsights/workspaces/law-mgmt-nonprod-eus-01"
+        workspace_name     = "law-mgmt-nonprod-eus-01"
+        primary_shared_key = "sensitive-key-from-foundation-output"
+      }
+      recovery_services_vault = {
+        vault_id   = "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-mgmt-nonprod-eus-01/providers/Microsoft.RecoveryServices/vaults/rsv-mgmt-nonprod-eus-01"
+        vault_name = "rsv-mgmt-nonprod-eus-01"
+      }
+      key_vault = {
+        vault_id   = "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-mgmt-nonprod-eus-01/providers/Microsoft.KeyVault/vaults/kv-mgmt-nonprod-eus-01"
+        vault_name = "kv-mgmt-nonprod-eus-01"
+        vault_uri  = "https://kv-mgmt-nonprod-eus-01.vault.azure.net/"
+      }
+    }
+  }
+
+  # Synthetic Agent VM configuration
+  synthetic = {
+    vm_count              = 1  # Single instance for nonprod
+    vm_size              = "Standard_B2s"  # Smaller size for nonprod
+    vm_admin_username    = "dtsynth"
+    # Key Vault secret names (secrets must be created in Key Vault first)
+    vm_admin_password_secret_name    = "dynatrace-synthetic-admin-password"
+    dynatrace_environment_id         = "abc12345"  # Replace with your nonprod environment ID
+    dynatrace_api_token_secret_name  = "dynatrace-synthetic-api-token"
+    environment          = "nonprod"
+    location            = "East US"
+
+    # Backup and diagnostics configuration
+    enable_backup      = false  # Disabled for nonprod
+    backup_policy_name = "DefaultPolicy"
+    enable_diagnostics = true   # Enabled for monitoring
+
+    # Network Security Group rules
+    security_rules = {
+      "AllowRDP" = {
+        priority                     = 1000
+        direction                    = "Inbound"
+        access                       = "Allow"
+        protocol                     = "Tcp"
+        source_port_range            = "*"
+        destination_port_range       = "3389"
+        source_address_prefix        = "10.1.0.0/16"  # Restrict to VNet
+        destination_address_prefix   = "*"
+      }
+      "AllowHTTP" = {
+        priority                     = 1001
+        direction                    = "Outbound"
+        access                       = "Allow"
+        protocol                     = "Tcp"
+        source_port_range            = "*"
+        destination_port_range       = "80"
+        source_address_prefix        = "*"
+        destination_address_prefix   = "*"
+      }
+      "AllowHTTPS" = {
+        priority                     = 1002
+        direction                    = "Outbound"
+        access                       = "Allow"
+        protocol                     = "Tcp"
+        source_port_range            = "*"
+        destination_port_range       = "443"
+        source_address_prefix        = "*"
+        destination_address_prefix   = "*"
+      }
+      "AllowDynatraceSynthetic" = {
+        priority                     = 1003
+        direction                    = "Outbound"
+        access                       = "Allow"
+        protocol                     = "Tcp"
+        source_port_range            = "*"
+        destination_port_range       = "9999"
+        source_address_prefix        = "*"
+        destination_address_prefix   = "*"
+      }
+    }
+
+    # User Defined Routes
+    udr_routes = {
+      "default_route" = {
+        address_prefix         = "0.0.0.0/0"
+        next_hop_type          = "Internet"
+        next_hop_in_ip_address = ""
+      }
+    }
+
+    tags = {
+      Environment   = "nonprod"
+      Purpose      = "dynatrace-synthetic"
+      Team         = "platform"
+      CostCenter   = "IT-Infrastructure"
+      Owner        = "platform-team@company.com"
+      Backup       = "false"
+      Monitoring   = "true"
+    }
+  }
+}

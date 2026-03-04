@@ -1,0 +1,72 @@
+# Production Environment Configuration for Dynatrace Foundation Layer
+# This file contains sample values for production environment
+
+environment = "prod"
+location    = "East US"
+
+inputs = {
+  # Resource Groups configuration
+  resource_groups = {
+    "rg1" = {
+      name     = "rg-dynatrace-prod-eus-01"
+      location = "East US"
+      tags = {
+        Environment   = "prod"
+        Purpose      = "dynatrace-monitoring"
+        Team         = "platform"
+        CostCenter   = "IT-Infrastructure"
+        Owner        = "platform-team@company.com"
+        Project      = "dynatrace-implementation"
+        Backup       = "true"
+        Monitoring   = "true"
+        Compliance   = "required"
+        BusinessUnit = "enterprise-monitoring"
+      }
+    }
+  }
+
+  # Virtual Network configuration
+  virtualnetwork = {
+    resourcekey   = "rg1"
+    address_space = ["10.0.0.0/16"]  # Production address space
+    tags = {
+      Environment = "prod"
+      Purpose     = "dynatrace-network"
+      CostCenter  = "IT-Infrastructure"
+      Owner       = "platform-team@company.com"
+      Compliance  = "required"
+    }
+  }
+
+  # Subnets configuration
+  subnets = {
+    oneagent = {
+      address_prefix = "10.0.1.0/24"  # OneAgent subnet
+    }
+    synthetic = {
+      address_prefix = "10.0.2.0/24"  # Synthetic monitoring subnet
+    }
+    private_endpoint = {
+      address_prefix = "10.0.3.0/24"  # Private endpoints subnet
+    }
+  }
+
+  # Management services configuration (shared services)
+  management_services = {
+    log_analytics = {
+      workspace_id               = "law-mgmt-prod-eus-01"
+      workspace_resource_group   = "rg-mgmt-prod-eus-01"
+      workspace_subscription_id  = "87654321-4321-4321-4321-210987654321"  # Replace with actual mgmt subscription ID
+    }
+    recovery_services_vault = {
+      vault_name                 = "rsv-mgmt-prod-eus-01"
+      vault_resource_group       = "rg-mgmt-prod-eus-01"
+      vault_subscription_id      = "87654321-4321-4321-4321-210987654321"  # Replace with actual mgmt subscription ID
+    }
+    key_vault = {
+      vault_name                 = "kv-mgmt-prod-eus-01"
+      vault_resource_group       = "rg-mgmt-prod-eus-01"
+      vault_subscription_id      = "87654321-4321-4321-4321-210987654321"  # Replace with actual mgmt subscription ID
+    }
+  }
+}

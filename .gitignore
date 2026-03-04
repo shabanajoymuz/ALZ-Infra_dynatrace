@@ -1,0 +1,93 @@
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+
+
+# Ignore override files as they are usually used to override resources locally and so
+# are not checked in
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Include override files you do wish to add to version control using negated pattern
+# !example_override.tf
+
+# Include tfplan files to ignore the plan output of command: terraform plan -out=tfplan
+# example: *tfplan*
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# Ignore Mac .DS_Store files
+.DS_Store
+
+# Ignore Windows Thumbs.db files
+Thumbs.db
+
+# Ignore vim temporary files
+*.swp
+*.swo
+*~
+
+# Ignore backup files
+*.backup
+*.bak
+
+# Ignore log files
+*.log
+
+# Ignore temporary files
+*.tmp
+*.temp
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Ignore Azure CLI credentials
+.azure/
+
+# Ignore environment-specific files
+.env
+.env.local
+.env.*.local
+
+# Ignore terraform plugin cache
+.terraform.d/
+
+# Ignore terraform lock file (comment out if you want to commit it)
+.terraform.lock.hcl
+
+# Ignore plan files
+*.tfplan
+terraform.tfplan
+
+# Ignore Dynatrace specific sensitive files
+dynatrace-token
+dynatrace-api-token
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Ignore PowerShell execution policy files
+*.ps1xml
+
+# Ignore any custom secrets or configuration files
+secrets/
+config/local/
+local-config/

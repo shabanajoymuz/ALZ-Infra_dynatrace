@@ -1,0 +1,93 @@
+
+trigger: none  # Manual trigger only
+
+pr: none  # No PR triggers
+
+parameters:
+  - name: deploymentFolder
+    displayName: 'Select Deployment Folder'
+    type: string
+    default: foundation
+    values:
+      - foundation
+      - activegate
+      - syntheticactivegate
+
+  - name: environment
+    displayName: 'Select Environment'
+    type: string
+    default: nonprod
+    values:
+      - nonprod
+      - prod
+      - sandbox
+
+  - name: deploymentAction
+    displayName: 'Select Deployment Action'
+    type: string
+    default: plan
+    values:
+      - plan
+      - apply
+      - destroy
+
+pool:
+  name: ado-agent-sbx
+
+variables:
+  # Global common variables
+  - group: common variables 
+
+
+  # # ##using this group to point prod & nonprod codes to deploy in sandbox sub for testing  ##
+  # - group: common-sandbox-variables
+
+
+  # Sandbox-specific (uses common sandbox group)
+  - ${{ if eq(parameters.environment, 'sandbox') }}:
+    - group: dynatrace-sandbox-variables
+
+  # NonProd-specific
+  - ${{ if eq(parameters.environment, 'nonprod') }}:
+    - group: dynatrace-nonprod-variables
+
+  # Prod-specific
+  - ${{ if eq(parameters.environment, 'prod') }}:
+    - group: dynatrace-prod-variables
+
+resources:
+  repositories:
+    - repository: ado-pipeline-templates
+      type: git
+      name: ALZ-Infra/ado-pipeline-templates
+      ref: main
+      persistCredentials: true
+
+
+stages:
+  # ✅ Terraform Plan Stage (only when action = plan)
+  - ${{ if eq(parameters.deploymentAction, 'plan') }}:
+    - template: terraform-plan-stage.yml@ado-pipeline-templates
+      parameters:
+        deploymentFolder: ${{ parameters.deploymentFolder }}
+        environment: ${{ parameters.environment }}
+        deploymentAction: ${{ parameters.deploymentAction }}
+
+  # ✅ Terraform Apply Stage (only when action = apply, includes its own init/validate/plan/apply)
+  - ${{ if eq(parameters.deploymentAction, 'apply') }}:
+    - template: terraform-apply-stage.yml@ado-pipeline-templates
+      parameters:
+        adoEnvironment: $(adoEnvironment)
+        deploymentFolder: ${{ parameters.deploymentFolder }}
+        environment: ${{ parameters.environment }}
+        deploymentAction: ${{ parameters.deploymentAction }}
+
+
+  # Terraform Destroy Stage (only runs for destroy action)
+  - ${{ if eq(parameters.deploymentAction, 'destroy') }}:
+    - template: terraform-destroy-stage.yml@ado-pipeline-templates
+      parameters:
+        adoEnvironment: $(adoEnvironment)
+        deploymentFolder: ${{ parameters.deploymentFolder }}
+        deploymentAction: ${{ parameters.deploymentAction }}
+        environment: ${{ parameters.environment }}

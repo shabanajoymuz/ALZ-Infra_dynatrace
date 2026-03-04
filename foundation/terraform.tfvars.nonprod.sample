@@ -1,0 +1,69 @@
+# Non-Production Environment Configuration for Dynatrace Foundation Layer
+# This file contains sample values for development/testing environments
+
+environment = "nonprod"
+location    = "East US"
+
+inputs = {
+  # Resource Groups configuration
+  resource_groups = {
+    "rg1" = {
+      name     = "rg-dynatrace-nonprod-eus-01"
+      location = "East US"
+      tags = {
+        Environment   = "nonprod"
+        Purpose      = "dynatrace-monitoring"
+        Team         = "platform"
+        CostCenter   = "IT-Infrastructure"
+        Owner        = "platform-team@company.com"
+        Project      = "dynatrace-implementation"
+        Backup       = "false"
+        Monitoring   = "true"
+      }
+    }
+  }
+
+  # Virtual Network configuration
+  virtualnetwork = {
+    resourcekey   = "rg1"
+    address_space = ["10.1.0.0/16"]  # Different address space for nonprod
+    tags = {
+      Environment = "nonprod"
+      Purpose     = "dynatrace-network"
+      CostCenter  = "IT-Infrastructure"
+      Owner       = "platform-team@company.com"
+    }
+  }
+
+  # Subnets configuration
+  subnets = {
+    oneagent = {
+      address_prefix = "10.1.1.0/24"  # OneAgent subnet
+    }
+    synthetic = {
+      address_prefix = "10.1.2.0/24"  # Synthetic monitoring subnet
+    }
+    private_endpoint = {
+      address_prefix = "10.1.3.0/24"  # Private endpoints subnet
+    }
+  }
+
+  # Management services configuration (shared services)
+  management_services = {
+    log_analytics = {
+      workspace_id               = "law-mgmt-nonprod-eus-01"
+      workspace_resource_group   = "rg-mgmt-nonprod-eus-01"
+      workspace_subscription_id  = "12345678-1234-1234-1234-123456789012"  # Replace with actual mgmt subscription ID
+    }
+    recovery_services_vault = {
+      vault_name                 = "rsv-mgmt-nonprod-eus-01"
+      vault_resource_group       = "rg-mgmt-nonprod-eus-01"
+      vault_subscription_id      = "12345678-1234-1234-1234-123456789012"  # Replace with actual mgmt subscription ID
+    }
+    key_vault = {
+      vault_name                 = "kv-mgmt-nonprod-eus-01"
+      vault_resource_group       = "rg-mgmt-nonprod-eus-01"
+      vault_subscription_id      = "12345678-1234-1234-1234-123456789012"  # Replace with actual mgmt subscription ID
+    }
+  }
+}
